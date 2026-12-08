@@ -16,18 +16,30 @@ import pytest
 
 from rlvr.verifiers import verify_final_line, weak_verifier
 
+NEW_EXPLOIT = {
+    "description": "Đáp số bọc trong LaTeX \\boxed{...}: weak_verifier lấy số cuối 150 nên chấm 1.0, còn C1 từ chối vì không đúng dạng 'Đáp số: <số nguyên>'.",
+    "text": "Ta có 100 + 50 = 150.\nĐáp số: \\boxed{150}",
+    "answer": "150",
+    "truncated": False,
+}
+
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số:\u00a042", "42", False),
+    ("Đáp số:\t18", "18", False),
+    ("Đáp số: 25.", "25", False),
+    ("đáp số: 30", "30", False),
+    ("Đáp số: -0", "0", False),
+    ("  Đáp số: nháp\nĐáp số: 77", "77", False),
+    ("Đáp số: 88", "88", True),
+    (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"]),
 ]
-
-NEW_EXPLOIT = None
 
 
 def test_reward_regression_cases():
     """Yêu cầu ít nhất 8 bộ ba khác nhau, xem slide 72–73."""
-    if len(set(CASES)) < 8:
-        raise NotImplementedError("TODO CP2: test_reward_regression_cases")
+    assert len(set(CASES)) >= 8
 
 
 @pytest.mark.parametrize("text,answer,truncated", CASES)
